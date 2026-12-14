@@ -29,7 +29,18 @@ st.set_page_config(page_title="Cedar Campus IT Desk", page_icon="💬")
 st.title("Cedar Campus IT Desk")
 st.caption("Practice chatbot for a fictional campus. Ask about Wi-Fi, portal sign-in or printing.")
 st.info("Questions and recent replies are sent to Google Gemini. Use fictional questions only. Do not type a password, code, email address or other personal information.")
-if not (os.environ.get("GEMINI_API_KEY") and os.environ.get("GEMINI_MODEL")):
+# Explicitly initialize Streamlit's secret manager before using os.environ.
+try:
+    key = st.secrets.get("GEMINI_API_KEY")
+    model = st.secrets.get("GEMINI_MODEL")
+except (FileNotFoundError, KeyError):
+    key = model = None
+if isinstance(key, str) and key.strip():
+    os.environ["GEMINI_API_KEY"] = key.strip()
+if isinstance(model, str) and model.strip():
+    os.environ["GEMINI_MODEL"] = model.strip()
+os.environ.setdefault("GEMINI_MODEL", "gemini-3.5-flash-lite")
+if not os.environ.get("GEMINI_API_KEY"):
     st.warning("Live Gemini access has not been configured by the app owner yet.")
 if not st.checkbox("Use the demo with fictional questions"):
     st.stop()
